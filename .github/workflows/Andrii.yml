@@ -157,6 +157,19 @@ jobs:
       - run: docker compose down
         if: always()
 
+  checks_passed:
+    needs: [run_tests, build_images, scan_images]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          echo "run_tests: ${{ needs.run_tests.result }}"
+          echo "build_images: ${{ needs.build_images.result }}"
+          echo "scan_images: ${{ needs.scan_images.result }}"
+      - if: needs.run_tests.result != 'success' || needs.build_images.result != 'success' || needs.scan_images.result != 'success'
+        run: exit 1
+
   deploy:
     needs: run_tests
 #    if: github.event.pull_request.merged == true
