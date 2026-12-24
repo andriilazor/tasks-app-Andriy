@@ -3,6 +3,11 @@ services:
     build: ./services/title-normalizer
     ports:
       - "5001:5001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   tasks-api:
     build: ./services/tasks-api
@@ -11,4 +16,5 @@ services:
     environment:
       NORMALIZER_URL: http://title-normalizer:5001
     depends_on:
-      - title-normalizer
+      title-normalizer:
+        condition: service_healthy
