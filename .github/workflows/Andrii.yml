@@ -120,6 +120,23 @@ jobs:
             -d '{"title": " buy milk "}' | tee task.json
           jq -e '.normalized == true' task.json
 
+  smoke_test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up -d --build
+      - run: |
+          for i in $(seq 1 30); do curl -sf localhost:5050/health && exit 0; sleep 1; done
+          exit 1
+      - run: |
+          curl -sf -X POST localhost:5050/tasks -H 'Content-Type: application/json' \
+            -d '{"title": "  buy   MILK "}' | tee task.json
+          jq -e '.title == "Buy MILK" and .normalized == true' task.json
+      - run: docker compose logs
+        if: failure()
+      - run: docker compose down
+        if: always()
+
   deploy:
     needs: run_tests
 #    if: github.event.pull_request.merged == true
