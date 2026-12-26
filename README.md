@@ -69,3 +69,28 @@ Run in each service folder:
 ```bash
 pytest
 ```
+
+## CI/CD
+
+`.github/workflows/Andrii.yml` runs on pull requests to `main` and on pushes to `main`.
+
+| Job | What it does |
+|---|---|
+| `run_tests` | pytest and a Bandit report for each service, on Python 3.10, 3.11 and 3.12 |
+| `build_images` | Builds both Docker images |
+| `scan_images` | Trivy scan; fails on CRITICAL or HIGH findings that have a fix |
+| `publish_images` | Pushes both images to ghcr.io, only on a push and only after the scan passes |
+| `tasks_api_container`, `title_normalizer_container` | Start each container alone and call it |
+| `containers_talk` | Runs both containers on one Docker network |
+| `smoke_test` | Starts the Compose stack, posts a task and expects `"normalized": true` |
+| `checks_passed` | Fails unless `run_tests`, `build_images` and `scan_images` all succeeded |
+| `deploy` | Publishes the Bandit reports to GitHub Pages |
+
+`main` is protected by a ruleset: a change needs a pull request, one approval and a green `checks_passed`. Repository admins can bypass it.
+
+Images are tagged with the commit SHA:
+
+```bash
+docker pull ghcr.io/andriilazor/tasks-api:<commit-sha>
+docker pull ghcr.io/andriilazor/title-normalizer:<commit-sha>
+```
