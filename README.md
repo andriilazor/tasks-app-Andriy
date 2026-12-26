@@ -24,7 +24,20 @@ title-normalizer:
 - `GET /health`
 - `POST /invoke` with `{"title": "  buy   milk "}` returns `{"title": "Buy milk"}`; 400 if `title` is not a string
 
-## Run (two terminals)
+## Run with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+tasks-api is on `localhost:5050`, title-normalizer on `localhost:5001`. tasks-api starts only after title-normalizer is healthy.
+
+```bash
+curl -X POST localhost:5050/tasks -H 'Content-Type: application/json' -d '{"title": "  buy   milk "}'
+docker compose down
+```
+
+## Run without Docker (two terminals)
 
 Each service has its own `requirements.txt`.
 
