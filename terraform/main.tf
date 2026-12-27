@@ -9,27 +9,45 @@ terraform {
 
 provider "docker" {}
 
+locals {
+  environments = {
+    dev     = 8100
+    staging = 8200
+  }
+}
+
 resource "docker_network" "app" {
-  name = "tasks-one"
+  for_each = local.environments
+  name     = "tasks-${each.key}"
 }
 
 resource "docker_container" "normalizer" {
-  name  = "tasks-one-normalizer"
-  image = "title-normalizer:local"
+  for_each = local.environments
+  name     = "tasks-${each.key}-normalizer"
+  image    = "title-normalizer:local"
   networks_advanced {
-    name = docker_network.app.name
+    name = docker_network.app[each.key].name
   }
 }
 
 resource "docker_container" "api" {
-  name  = "tasks-one-api"
-  image = "tasks-api:local"
-  env   = ["NORMALIZER_URL=http://${docker_container.normalizer.name}:5001"]
+  for_each = local.environments
+  name     = "tasks-${each.key}-api"
+  image    = "tasks-api:local"
+  env      = ["NORMALIZER_URL=http://${docker_container.normalizer[each.key].name}:5001"]
   ports {
     internal = 5000
-    external = 8000
+    external = each.value
   }
   networks_advanced {
-    name = docker_network.app.name
+    name = docker_network.app[each.key].name
   }
+}
+
+output "dev_url" {
+  value = "http://localhost:${local.environments.dev}"
+}
+
+output "staging_url" {
+  value = "http://localhost:${local.environments.staging}"
 }
