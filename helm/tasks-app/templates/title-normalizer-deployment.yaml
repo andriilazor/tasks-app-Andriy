@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: title-normalizer
+spec:
+  replicas: {{ .Values.normalizer.replicaCount }}
+  selector:
+    matchLabels:
+      app: title-normalizer
+  template:
+    metadata:
+      labels:
+        app: title-normalizer
+    spec:
+      containers:
+      - name: normalizer
+        image: "{{ .Values.normalizer.image.repository }}:{{ .Values.normalizer.image.tag }}"
+        ports:
+        - containerPort: 5001
+        resources:
+          requests:
+            cpu: {{ .Values.normalizer.resources.requests.cpu }}
+            memory: {{ .Values.normalizer.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.normalizer.resources.limits.cpu }}
+            memory: {{ .Values.normalizer.resources.limits.memory }}
+        env:
+        - name: READY_AFTER_SECONDS
+          valueFrom:
+            configMapKeyRef:
+              name: tasks-api-config
+              key: READY_AFTER_SECONDS
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 5001
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5001

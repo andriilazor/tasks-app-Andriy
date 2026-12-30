@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: title-normalizer
+spec:
+  selector:
+    app: title-normalizer
+  ports:
+  - port: {{ .Values.normalizer.service.port }}
+    targetPort: 5001

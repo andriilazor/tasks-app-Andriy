@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-api
+spec:
+  {{- if not .Values.tasksApi.autoscaling.enabled }}
+  replicas: {{ .Values.tasksApi.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app: tasks-api
+  template:
+    metadata:
+      labels:
+        app: tasks-api
+    spec:
+      containers:
+      - name: api
+        image: "{{ .Values.tasksApi.image.repository }}:{{ .Values.tasksApi.image.tag }}"
+        ports:
+        - containerPort: 5000
+        resources:
+          requests:
+            cpu: {{ .Values.tasksApi.resources.requests.cpu }}
+            memory: {{ .Values.tasksApi.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.tasksApi.resources.limits.cpu }}
+            memory: {{ .Values.tasksApi.resources.limits.memory }}
+        envFrom:
+        - configMapRef:
+            name: tasks-api-config        
+        env:
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: tasks-api-token
+              key: API_TOKEN
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 5000
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5000

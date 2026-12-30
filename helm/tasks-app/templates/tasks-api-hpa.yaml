@@ -1,0 +1,23 @@
+{{- if .Values.tasksApi.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: tasks-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: tasks-api
+  minReplicas: {{ .Values.tasksApi.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.tasksApi.autoscaling.maxReplicas }}
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.tasksApi.autoscaling.cpuTarget }}
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 30
+{{- end }}
