@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: title-normalizer
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: title-normalizer
+  template:
+    metadata:
+      labels:
+        app: title-normalizer
+    spec:
+      containers:
+      - name: normalizer
+        image: title-normalizer:local
+        ports:
+        - containerPort: 5001
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+        env:
+        - name: READY_AFTER_SECONDS
+          valueFrom:
+            configMapKeyRef:
+              name: tasks-api-config
+              key: READY_AFTER_SECONDS
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 5001
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5001

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tasks-api
+  template:
+    metadata:
+      labels:
+        app: tasks-api
+    spec:
+      containers:
+      - name: api
+        image: tasks-api:local
+        ports:
+        - containerPort: 5000
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+        envFrom:
+        - configMapRef:
+            name: tasks-api-config        
+        env:
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: tasks-api-token
+              key: API_TOKEN
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 5000
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5000
