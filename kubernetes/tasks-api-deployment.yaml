@@ -16,7 +16,21 @@ spec:
       - name: api
         image: tasks-api:local
         ports:
-        - containerPort: 5000        
+        - containerPort: 5000
+        envFrom:
+        - configMapRef:
+            name: tasks-api-config        
         env:
-        - name: NORMALIZER_URL
-          value: "http://title-normalizer:5001"
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: tasks-api-token
+              key: API_TOKEN
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 5000
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5000

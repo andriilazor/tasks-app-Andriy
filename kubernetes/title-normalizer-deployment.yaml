@@ -17,3 +17,17 @@ spec:
         image: title-normalizer:local
         ports:
         - containerPort: 5001
+        env:
+        - name: READY_AFTER_SECONDS
+          valueFrom:
+            configMapKeyRef:
+              name: tasks-api-config
+              key: READY_AFTER_SECONDS
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 5001
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5001
