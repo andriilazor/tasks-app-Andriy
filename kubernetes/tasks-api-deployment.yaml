@@ -19,4 +19,10 @@ spec:
         - containerPort: 5000
         envFrom:
         - configMapRef:
-            name: tasks-api-config
+            name: tasks-api-config        
+        env:
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: tasks-api-token
+              key: API_TOKEN
