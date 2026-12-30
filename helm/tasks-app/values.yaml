@@ -1,0 +1,33 @@
+tasksApi:
+  replicaCount: 3
+  image:
+    repository: tasks-api
+    tag: local
+  service:
+    port: 5000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+normalizer:
+  replicaCount: 3
+  image:
+    repository: title-normalizer
+    tag: local
+  service:
+    port: 5001
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+config:
+  normalizerUrl: http://title-normalizer:5001
+  readyAfterSeconds: 15

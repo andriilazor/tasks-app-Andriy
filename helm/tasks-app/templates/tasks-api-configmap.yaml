@@ -3,5 +3,5 @@ kind: ConfigMap
 metadata:
   name: tasks-api-config
 data:
-  NORMALIZER_URL: "http://title-normalizer:5001"
-  READY_AFTER_SECONDS: "15"
+  NORMALIZER_URL: "{{ .Values.config.normalizerUrl }}"
+  READY_AFTER_SECONDS: "{{ .Values.config.readyAfterSeconds }}"

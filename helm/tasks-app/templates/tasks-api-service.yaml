@@ -6,5 +6,5 @@ spec:
   selector:
     app: tasks-api
   ports:
-  - port: 5000
+  - port: {{ .Values.tasksApi.service.port }}
     targetPort: 5000

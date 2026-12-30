@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: title-normalizer
 spec:
-  replicas: 3
+  replicas: {{ .Values.normalizer.replicaCount }}
   selector:
     matchLabels:
       app: title-normalizer
@@ -14,16 +14,16 @@ spec:
     spec:
       containers:
       - name: normalizer
-        image: title-normalizer:local
+        image: "{{ .Values.normalizer.image.repository }}:{{ .Values.normalizer.image.tag }}"
         ports:
         - containerPort: 5001
         resources:
           requests:
-            cpu: 25m
-            memory: 32Mi
+            cpu: {{ .Values.normalizer.resources.requests.cpu }}
+            memory: {{ .Values.normalizer.resources.requests.memory }}
           limits:
-            cpu: 100m
-            memory: 128Mi
+            cpu: {{ .Values.normalizer.resources.limits.cpu }}
+            memory: {{ .Values.normalizer.resources.limits.memory }}
         env:
         - name: READY_AFTER_SECONDS
           valueFrom:

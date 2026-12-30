@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: tasks-api
 spec:
-  replicas: 3
+  replicas: {{ .Values.tasksApi.replicaCount }}
   selector:
     matchLabels:
       app: tasks-api
@@ -14,16 +14,16 @@ spec:
     spec:
       containers:
       - name: api
-        image: tasks-api:local
+        image: "{{ .Values.tasksApi.image.repository }}:{{ .Values.tasksApi.image.tag }}"
         ports:
         - containerPort: 5000
         resources:
           requests:
-            cpu: 50m
-            memory: 64Mi
+            cpu: {{ .Values.tasksApi.resources.requests.cpu }}
+            memory: {{ .Values.tasksApi.resources.requests.memory }}
           limits:
-            cpu: 200m
-            memory: 256Mi
+            cpu: {{ .Values.tasksApi.resources.limits.cpu }}
+            memory: {{ .Values.tasksApi.resources.limits.memory }}
         envFrom:
         - configMapRef:
             name: tasks-api-config        
