@@ -26,3 +26,11 @@ spec:
             secretKeyRef:
               name: tasks-api-token
               key: API_TOKEN
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 5000
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5000
