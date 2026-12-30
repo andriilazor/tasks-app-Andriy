@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 bp = Blueprint("normalizer", __name__)
 
@@ -12,6 +12,19 @@ def normalize(title: str) -> str:
 @bp.get("/health")
 def health():
     return jsonify(status="ok")
+
+
+@bp.get("/livez")
+def livez():
+    return jsonify(status="ok")
+
+
+@bp.get("/readyz")
+def readyz():
+    config = current_app.config
+    if config["CLOCK"]() - config["STARTED_AT"] < config["READY_AFTER"]:
+        return jsonify(status="starting"), 503
+    return jsonify(status="ready")
 
 
 @bp.post("/invoke")
