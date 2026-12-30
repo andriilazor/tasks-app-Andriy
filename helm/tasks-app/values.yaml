@@ -13,6 +13,12 @@ tasksApi:
       cpu: 200m
       memory: 256Mi
 
+  autoscaling:
+    enabled: false
+    minReplicas: 3
+    maxReplicas: 5
+    cpuTarget: 50
+
 normalizer:
   replicaCount: 3
   image:

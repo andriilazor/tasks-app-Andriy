@@ -3,7 +3,9 @@ kind: Deployment
 metadata:
   name: tasks-api
 spec:
+  {{- if not .Values.tasksApi.autoscaling.enabled }}
   replicas: {{ .Values.tasksApi.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       app: tasks-api
